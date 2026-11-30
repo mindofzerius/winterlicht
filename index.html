@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Für dich</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1b1410;
+    --bg2: #2a1d15;
+    --card: rgba(255, 244, 228, 0.06);
+    --line: rgba(255, 220, 170, 0.18);
+    --text: #fbefe0;
+    --muted: #cdb8a0;
+    --sun: #f6b73c;
+    --sun2: #e8742a;
+    --err: #ff8a7a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(1200px 700px at 50% -10%, #4a2a14 0%, var(--bg2) 40%, var(--bg) 100%);
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 24px 16px; overflow-x: hidden;
+  }
+  .flake { position: fixed; top: -10px; color: rgba(255,255,255,.55); pointer-events: none; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .flake { display: none; } .sun { animation: none !important; } }
+  main { width: 100%; max-width: 560px; text-align: center; position: relative; z-index: 1; }
+  .sun {
+    width: 96px; height: 96px; margin: 0 auto 28px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 38%, #ffe6a3, var(--sun) 45%, var(--sun2));
+    box-shadow: 0 0 60px 10px rgba(246, 183, 60, .35);
+    animation: glow 4s ease-in-out infinite alternate;
+  }
+  @keyframes glow { to { box-shadow: 0 0 90px 22px rgba(246, 183, 60, .5); } }
+  h1 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(28px, 7vw, 40px); margin: 0 0 10px; }
+  p.lead { color: var(--muted); margin: 0 0 28px; line-height: 1.55; }
+  form { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  input {
+    flex: 1 1 220px; min-width: 0; padding: 14px 16px; font-size: 18px; letter-spacing: .12em;
+    background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; outline: none;
+    text-align: center; font-family: inherit;
+  }
+  input:focus { border-color: var(--sun); }
+  button {
+    padding: 14px 22px; font-size: 16px; font-weight: 500; font-family: inherit; cursor: pointer;
+    background: var(--sun); color: #2a1606; border: 0; border-radius: 12px;
+  }
+  button:disabled { opacity: .6; cursor: wait; }
+  .status { min-height: 24px; margin-top: 16px; color: var(--muted); font-size: 15px; }
+  .status.err { color: var(--err); }
+  .slots { display: flex; gap: 6px; justify-content: center; margin: 0 0 26px; flex-wrap: wrap; }
+  .slots span { width: 24px; height: 32px; border-bottom: 2px solid var(--line); }
+  #gift { display: none; }
+  #gift h1 { margin-bottom: 18px; }
+  #msg { white-space: pre-line; line-height: 1.65; color: var(--text); margin: 0 0 26px; font-size: 17px; }
+  video { width: 100%; border-radius: 14px; background: #000; border: 1px solid var(--line); }
+  .bar { height: 6px; background: var(--card); border-radius: 3px; overflow: hidden; margin-top: 12px; display: none; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--sun); transition: width .2s; }
+</style>
+</head>
+<body>
+<main>
+  <section id="lock">
+    <div class="sun" aria-hidden="true"></div>
+    <h1>Fast geschafft</h1>
+    <p class="lead">Zwölf Buchstaben hast du gesammelt.<br>Setz sie zusammen und gib das Lösungswort ein.</p>
+    <div class="slots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <form id="f" autocomplete="off">
+      <input id="pw" type="text" autocapitalize="none" spellcheck="false" placeholder="Lösungswort" aria-label="Lösungswort" required>
+      <button id="go" type="submit">Öffnen</button>
+    </form>
+    <div class="status" id="st" role="status"></div>
+  </section>
+
+  <section id="gift" aria-live="polite">
+    <div class="sun" aria-hidden="true"></div>
+    <h1 id="title"></h1>
+    <div id="msg"></div>
+    <video id="vid" controls playsinline hidden></video>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="status" id="vst"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  // Schneeflocken
+  for (let i = 0; i < 28; i++) {
+    const s = document.createElement('div');
+    s.className = 'flake'; s.textContent = '❄';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.fontSize = (8 + Math.random() * 12) + 'px';
+    s.style.animationDuration = (8 + Math.random() * 12) + 's';
+    s.style.animationDelay = (-Math.random() * 20) + 's';
+    document.body.appendChild(s);
+  }
+
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const $ = id => document.getElementById(id);
+  let manifest = null;
+
+  async function loadManifest() {
+    if (manifest) return manifest;
+    const r = await fetch('data/manifest.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('manifest');
+    manifest = await r.json();
+    return manifest;
+  }
+
+  // Zusatzschlüssel aus dem QR-Link (Teil nach #). Wird nie an den Server gesendet.
+  const linkKey = decodeURIComponent(location.hash.slice(1));
+  if (!linkKey) {
+    $('st').className = 'status err';
+    $('st').textContent = 'Bitte öffne die Seite über den QR-Code auf deiner Karte.';
+  }
+
+  async function deriveKey(pw, m) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw + '|' + linkKey), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: b64(m.salt), iterations: m.iter, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  }
+
+  async function decryptChunk(key, buf) {
+    const u = new Uint8Array(buf);
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12));
+  }
+
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pw = $('pw').value.trim().toLowerCase().replace(/\s+/g, '');
+    const st = $('st');
+    st.className = 'status'; st.textContent = 'Prüfe …';
+    $('go').disabled = true;
+    try {
+      const m = await loadManifest();
+      const key = await deriveKey(pw, m);
+      let data;
+      try {
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(m.payload.iv) }, key, b64(m.payload.ct));
+        data = JSON.parse(new TextDecoder().decode(plain));
+      } catch (_) {
+        st.className = 'status err';
+        st.textContent = 'Das ist leider nicht das Lösungswort. Schau dir deine Buchstaben nochmal an.';
+        $('go').disabled = false;
+        return;
+      }
+      showGift(key, data);
+    } catch (err) {
+      st.className = 'status err';
+      st.textContent = 'Die Seite konnte nicht geladen werden. Bitte später nochmal versuchen.';
+      $('go').disabled = false;
+    }
+  });
+
+  async function showGift(key, data) {
+    $('lock').style.display = 'none';
+    $('gift').style.display = 'block';
+    $('title').textContent = data.title || 'Frohe Weihnachten';
+    $('msg').textContent = data.message || '';
+    if (!data.video) return;
+
+    const vst = $('vst'), bar = $('bar'), fill = bar.querySelector('i');
+    bar.style.display = 'block';
+    vst.textContent = 'Dein Video wird geladen …';
+    try {
+      const parts = [];
+      for (let i = 0; i < data.video.chunks; i++) {
+        const name = 'data/' + data.video.prefix + String(i).padStart(3, '0') + '.bin';
+        const r = await fetch(name);
+        if (!r.ok) throw new Error(name);
+        parts.push(await decryptChunk(key, await r.arrayBuffer()));
+        fill.style.width = Math.round((i + 1) / data.video.chunks * 100) + '%';
+      }
+      const url = URL.createObjectURL(new Blob(parts, { type: data.video.type || 'video/mp4' }));
+      const v = $('vid');
+      v.src = url; v.hidden = false;
+      bar.style.display = 'none'; vst.textContent = '';
+    } catch (err) {
+      vst.className = 'status err';
+      vst.textContent = 'Das Video konnte nicht geladen werden. Bitte Seite neu laden.';
+    }
+  }
+})();
+</script>
+</body>
+</html>
