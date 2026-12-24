@@ -116,15 +116,8 @@
     return manifest;
   }
 
-  // Zusatzschlüssel aus dem QR-Link (Teil nach #). Wird nie an den Server gesendet.
-  const linkKey = decodeURIComponent(location.hash.slice(1));
-  if (!linkKey) {
-    $('st').className = 'status err';
-    $('st').textContent = 'Bitte öffne die Seite über den QR-Code auf deiner Karte.';
-  }
-
   async function deriveKey(pw, m) {
-    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw + '|' + linkKey), 'PBKDF2', false, ['deriveKey']);
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
     return crypto.subtle.deriveKey(
       { name: 'PBKDF2', salt: b64(m.salt), iterations: m.iter, hash: 'SHA-256' },
       base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
