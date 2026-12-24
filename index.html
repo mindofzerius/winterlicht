@@ -32,15 +32,11 @@
   }
   .flake { position: fixed; top: -10px; color: rgba(255,255,255,.55); pointer-events: none; animation: fall linear infinite; }
   @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .flake { display: none; } .sun { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .flake { display: none; } .hat { animation: none !important; } }
   main { width: 100%; max-width: 560px; text-align: center; position: relative; z-index: 1; }
-  .sun {
-    width: 96px; height: 96px; margin: 0 auto 28px; border-radius: 50%;
-    background: radial-gradient(circle at 40% 38%, #ffe6a3, var(--sun) 45%, var(--sun2));
-    box-shadow: 0 0 60px 10px rgba(246, 183, 60, .35);
-    animation: glow 4s ease-in-out infinite alternate;
-  }
-  @keyframes glow { to { box-shadow: 0 0 90px 22px rgba(246, 183, 60, .5); } }
+  .hat { width: 150px; margin: 0 auto 22px; animation: glow 4s ease-in-out infinite alternate; filter: drop-shadow(0 0 18px rgba(246, 183, 60, .3)); }
+  .hat svg { display: block; width: 100%; height: auto; }
+  @keyframes glow { to { filter: drop-shadow(0 0 32px rgba(246, 183, 60, .55)); } }
   h1 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: clamp(28px, 7vw, 40px); margin: 0 0 10px; }
   p.lead { color: var(--muted); margin: 0 0 28px; line-height: 1.55; }
   form { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
@@ -70,7 +66,13 @@
 <body>
 <main>
   <section id="lock">
-    <div class="sun" aria-hidden="true"></div>
+    <div class="hat" aria-hidden="true"><svg viewBox="0 0 200 160">
+      <path d="M36 122C42 66 74 22 116 20c34-2 56 26 62 66-14-16-28-24-40-24 12 18 20 38 24 60z" fill="#d42a35"/>
+      <path d="M138 62c12 18 20 38 24 60h-30c2-24-2-46-14-66 8 0 14 2 20 6z" fill="#a81c28"/>
+      <circle cx="179" cy="94" r="16" fill="#fff6ea"/>
+      <rect x="20" y="112" width="158" height="34" rx="17" fill="#fff6ea"/>
+      <path d="M34 137c30 6 98 6 130 0" fill="none" stroke="#e6d5c0" stroke-width="4" stroke-linecap="round"/>
+    </svg></div>
     <h1>Fast geschafft</h1>
     <p class="lead">Zwölf Buchstaben hast du gesammelt.<br>Setz sie zusammen und gib das Lösungswort ein.</p>
     <div class="slots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -82,7 +84,13 @@
   </section>
 
   <section id="gift" aria-live="polite">
-    <div class="sun" aria-hidden="true"></div>
+    <div class="hat" aria-hidden="true"><svg viewBox="0 0 200 160">
+      <path d="M36 122C42 66 74 22 116 20c34-2 56 26 62 66-14-16-28-24-40-24 12 18 20 38 24 60z" fill="#d42a35"/>
+      <path d="M138 62c12 18 20 38 24 60h-30c2-24-2-46-14-66 8 0 14 2 20 6z" fill="#a81c28"/>
+      <circle cx="179" cy="94" r="16" fill="#fff6ea"/>
+      <rect x="20" y="112" width="158" height="34" rx="17" fill="#fff6ea"/>
+      <path d="M34 137c30 6 98 6 130 0" fill="none" stroke="#e6d5c0" stroke-width="4" stroke-linecap="round"/>
+    </svg></div>
     <h1 id="title"></h1>
     <div id="msg"></div>
     <video id="vid" controls playsinline hidden></video>
