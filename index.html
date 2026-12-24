@@ -163,7 +163,14 @@
     }
   });
 
+  // Meldung an ntfy: nur Text, Adresse steckt im verschlüsselten Inhalt
+  function ping(url, text) {
+    if (!url) return;
+    try { fetch(url, { method: 'POST', mode: 'no-cors', body: text, keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => {}); } catch (_) {}
+  }
+
   async function showGift(key, data) {
+    ping(data.ping, 'Lösungswort eingegeben, Seite ist offen');
     $('lock').style.display = 'none';
     $('gift').style.display = 'block';
     $('title').textContent = data.title || 'Frohe Weihnachten';
@@ -184,6 +191,8 @@
       }
       const url = URL.createObjectURL(new Blob(parts, { type: data.video.type || 'video/mp4' }));
       const v = $('vid');
+      v.addEventListener('play', () => ping(data.ping, 'Video wurde gestartet'), { once: true });
+      v.addEventListener('ended', () => ping(data.ping, 'Video bis zum Ende angesehen'), { once: true });
       v.src = url; v.hidden = false;
       bar.style.display = 'none'; vst.textContent = '';
     } catch (err) {
