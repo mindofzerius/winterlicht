@@ -181,14 +181,24 @@
     bar.style.display = 'block';
     vst.textContent = 'Dein Video wird geladen …';
     try {
-      const parts = [];
-      for (let i = 0; i < data.video.chunks; i++) {
+      let done = 0;
+      const load = async (i) => {
         const name = 'data/' + data.video.prefix + String(i).padStart(3, '0') + '.bin';
-        const r = await fetch(name);
-        if (!r.ok) throw new Error(name);
-        parts.push(await decryptChunk(key, await r.arrayBuffer()));
-        fill.style.width = Math.round((i + 1) / data.video.chunks * 100) + '%';
-      }
+        for (let t = 0; ; t++) {
+          const c = new AbortController();
+          const timer = setTimeout(() => c.abort(), 15000 * (t + 1));
+          try {
+            const r = await fetch(name, { signal: c.signal, cache: t ? 'reload' : 'default' });
+            if (!r.ok) throw new Error(name);
+            const part = await decryptChunk(key, await r.arrayBuffer());
+            fill.style.width = Math.round(++done / data.video.chunks * 100) + '%';
+            return part;
+          } catch (err) {
+            if (t >= 3) throw err;
+          } finally { clearTimeout(timer); }
+        }
+      };
+      const parts = await Promise.all(Array.from({ length: data.video.chunks }, (_, i) => load(i)));
       const url = URL.createObjectURL(new Blob(parts, { type: data.video.type || 'video/mp4' }));
       const v = $('vid');
       v.addEventListener('play', () => ping(data.ping, 'Video wurde gestartet'), { once: true });
